@@ -1,14 +1,18 @@
 {
   "name": "myportfolio",
   "version": "1.0.0",
-  "description": "COMP229 Assignments 2-3 - Full-stack portfolio (React, Express, MongoDB)",
+  "description": "COMP229 Assignments 2-4 - Full-stack portfolio (React, Express, MongoDB)",
   "type": "module",
   "author": "Colby Smith",
   "license": "MIT",
+  "engines": {
+    "node": ">=20.19"
+  },
   "scripts": {
     "start": "node server.js",
     "server": "nodemon -L server.js",
     "dev": "npm --prefix client run dev",
+    "build": "npm --prefix client ci --include=dev && npm --prefix client run build",
     "seed:admin": "node scripts/seed-admin.js",
     "seed:content": "node scripts/seed-content.js"
   },

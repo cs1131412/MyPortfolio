@@ -27,10 +27,6 @@ mongoose
     console.error('Unable to connect to the database:', err.message)
   })
 
-app.get('/', (req, res) => {
-  res.json({ message: 'Welcome to My Portfolio application.' })
-})
-
 app.listen(config.port, (err) => {
   if (err) {
     // e.g. the port is already in use or reserved by Windows
