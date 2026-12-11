@@ -215,8 +215,8 @@ See [docs/PERFORMANCE.md](docs/PERFORMANCE.md) for the method and the before/aft
 ## Deployment and CI/CD
 
 - **Hosting:** [Vercel](https://vercel.com/), free Hobby plan, as one project with two **services**. The database is MongoDB Atlas. The services are configured in [`vercel.json`](vercel.json):
-  - **`app`:** the Express API (Node.js). It starts from `server.js`, the same entry point as running locally, and installs production dependencies only. Public paths: `/api`, `/api/*` and `/auth/*`.
-  - **`client`:** the React site (Vite), built from `client/`. It handles every other path. [`client/vercel.json`](client/vercel.json) sends unknown paths to `index.html`, so deep links like `/projects` work, and caches the hashed files for a year.
+  - **`app`:** the Express API (Node.js). `server.js` exports the Express app, which Vercel runs as a function (locally, the same file starts a normal server). It installs production dependencies only, and connects to the database on the first request and reuses the connection. Public paths: `/api`, `/api/*` and `/auth/*`.
+  - **`client`:** the React site (Vite), built from `client/`. It handles every other path. Its rules send unknown paths to `index.html`, so deep links like `/projects` work, and cache the hashed files for a year.
   - **No service-to-service calls:** the browser calls `/api/...` on the same domain, so no internal bindings are needed.
 - **Environment variables:** `MONGODB_URI`, `JWT_SECRET` and `NODE_ENV=production` are set in Vercel's dashboard.
 - **Continuous integration:** [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on every push and pull request. One job runs lint, unit tests and the build. A second job runs the Cypress tests against a throwaway MongoDB and uploads their videos.
@@ -251,7 +251,6 @@ postman/               Postman test collection
 docs/PERFORMANCE.md    Lighthouse results and optimizations
 .github/workflows/     CI (GitHub Actions)
 vercel.json            Vercel services (app = API, client = site) and routing
-client/vercel.json     Site deep-link fallback and asset caching on Vercel
 SPEC.md                Requirements and validation checklist
 ```
 
