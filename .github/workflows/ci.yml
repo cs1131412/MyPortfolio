@@ -1,0 +1,72 @@
+# Continuous integration: runs on every push and pull request to main.
+# Render deploys main automatically once these checks pass (see render.yaml).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  unit:
+    name: Lint, unit tests and build
+    runs-on: ubuntu-latest
+    env:
+      CYPRESS_INSTALL_BINARY: 0 # this job doesn't run Cypress; skip its large download
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            client/package-lock.json
+      - run: npm ci
+      - run: npm ci
+        working-directory: client
+      - name: Lint
+        run: npm run lint
+        working-directory: client
+      - name: Unit tests (server + client)
+        run: npm test
+      - name: Build
+        run: npm run build
+
+  e2e:
+    name: End-to-end tests (Cypress)
+    runs-on: ubuntu-latest
+    needs: unit
+    # A throwaway MongoDB for the tests, so CI never touches the real Atlas database.
+    services:
+      mongo:
+        image: mongo:7
+        ports:
+          - 27017:27017
+    env:
+      MONGODB_URI: mongodb://localhost:27017/Portfolio
+      JWT_SECRET: ci-only-secret-not-used-anywhere-else
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            client/package-lock.json
+      - run: npm ci
+      - run: npm ci
+        working-directory: client
+      - name: Run Cypress (builds the site, seeds a test database, starts the server)
+        run: npm run e2e
+      - name: Upload videos and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cypress-recordings
+          path: |
+            cypress/videos
+            cypress/screenshots
+          if-no-files-found: ignore

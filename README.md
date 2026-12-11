@@ -1,13 +1,14 @@
 # MyPortfolio — Full-Stack Portfolio
 
-COMP229 (Web Application Development), Assignment 3 at Centennial College.
+COMP229 (Web Application Development), Assignment 4 at Centennial College: the tested, optimized and deployed version of the portfolio built in Assignments 1–3.
 
 My portfolio as a full-stack application:
 - **Front end:** the React site from Assignment 1, in `client/`. It now reads and writes its data through the API.
 - **Back end:** a Node.js + Express REST API backed by MongoDB Atlas (through Mongoose).
 - **Accounts:** visitors can sign up and sign in. **Users** can view everything, and the **Admin** can add, edit and delete projects, qualifications and contact messages directly on the site.
 
-- **Repository:** https://github.com/cs1131412/MyPortfolio (the Assignment 2 version is tagged `assignment-2`)
+- **Live site:** _added after deployment_
+- **Repository:** https://github.com/cs1131412/MyPortfolio (earlier versions are tagged `assignment-2` and `assignment-3`)
 - **Assignment 1 (front end, live):** https://colbysmithcentennialportfolio.netlify.app
 
 ## Built With
@@ -17,6 +18,8 @@ My portfolio as a full-stack application:
 - [MongoDB Atlas](https://www.mongodb.com/atlas) and [Mongoose](https://mongoosejs.com/) 9
 - [jsonwebtoken](https://github.com/auth0/node-jsonwebtoken) and [express-jwt](https://github.com/auth0/express-jwt) for authentication
 - [concurrently](https://github.com/open-cli-tools/concurrently) and [nodemon](https://nodemon.io/) to run the front end and back end together
+- [Vitest](https://vitest.dev/) and [React Testing Library](https://testing-library.com/) (unit tests), [Cypress](https://www.cypress.io/) (end-to-end tests)
+- [GitHub Actions](https://docs.github.com/actions) (CI) and [Render](https://render.com/) (hosting, continuous deployment)
 - Based on the course `mern_skeleton`
 
 ## Getting Started
@@ -75,6 +78,8 @@ This starts both servers:
 
 The Vite dev server forwards `/api` and `/auth` requests to the API, so the website and API share one address.
 
+**Production:** `npm run build` then `npm start`. Express serves the built site and the API together on one port, with gzip and long-term caching for the hashed files.
+
 Other scripts, run from the project root:
 
 | Script | What it does |
@@ -82,6 +87,9 @@ Other scripts, run from the project root:
 | `npm start` | Run the API only (`node server.js`) |
 | `npm run server` | Run the API only, restarting on changes (nodemon) |
 | `npm run dev` | Same as `cd client && npm run dev` |
+| `npm run build` | Install the client and build the production site into `client/dist` |
+| `npm test` | Run all unit tests (server and client) |
+| `npm run e2e` | Run the Cypress end-to-end tests (see Testing) |
 | `npm run seed:admin` | Create or update the admin account |
 | `npm run seed:content` | Load the starting projects and qualifications (`-- --force` replaces them) |
 
@@ -150,6 +158,38 @@ Errors are returned as JSON `{ "error": "..." }`, with these status codes:
 
 ## Testing
 
+### Unit tests
+
+```bash
+npm test               # 5 server tests (node:test) + 51 client tests (Vitest)
+cd client && npm run coverage
+```
+
+- **Client:** these test components and pages in a simulated browser (jsdom) with the API and sign-in state mocked:
+  - forms: validation and what gets sent
+  - role-based display: nav bar, Projects for a user vs the admin, protected pages
+  - the API client
+  - the auth context: saved session and token expiry
+- **Server:** these test the helper that turns database errors into readable messages.
+
+### End-to-end tests (Cypress)
+
+```bash
+npm run e2e            # headless; records videos to cypress/videos
+npm run e2e -- --open  # opens the interactive Cypress app instead
+```
+
+`scripts/e2e.mjs` runs these steps:
+1. Builds the site.
+2. Resets a separate `PortfolioE2E` database on the same cluster, so real data is never touched, and seeds a test admin and the starting content.
+3. Starts the production server on port 5400.
+4. Runs the 13 tests in `cypress/e2e/`: visitor, signed-up user and admin flows.
+5. Stops the server.
+
+Each run saves videos in `cypress/videos/` and screenshots in `cypress/screenshots/`.
+
+### API tests (Postman)
+
 `postman/MyPortfolio.postman_collection.json` is a Postman collection with 55 requests. It covers every endpoint and the role rules: 401 when signed out, 403 for a regular user, success for the admin.
 
 1. Import it into Postman and start the server.
@@ -157,6 +197,27 @@ Errors are returned as JSON `{ "error": "..." }`, with these status codes:
 3. Run the folders in order. Sign-in saves the user and admin tokens, and each create request saves its new id.
 
 It only deletes the records it creates itself, so it's safe to run against real data.
+
+## Performance
+
+The site was measured with Lighthouse (mobile simulation) before and after optimizing. Every page now scores 100 for Performance, Accessibility, Best Practices and SEO, with no layout shift.
+
+The changes:
+- code splitting
+- loading placeholders
+- lazy images
+- caching and compression
+- meta and robots tags
+- accessibility fixes
+
+See [docs/PERFORMANCE.md](docs/PERFORMANCE.md) for the method and the before/after numbers.
+
+## Deployment and CI/CD
+
+- **Hosting:** one [Render](https://render.com/) web service runs the Express server, which also serves the built React site. The database is MongoDB Atlas.
+- **Configuration:** the service is defined in [`render.yaml`](render.yaml). Its build command is `npm install && npm run build`, its start command is `npm start`, and its health check is `/api`. `MONGODB_URI` is entered in Render's dashboard, and `JWT_SECRET` is generated by Render.
+- **Continuous integration:** [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on every push and pull request. One job runs lint, unit tests and the build. A second job runs the Cypress tests against a throwaway MongoDB and uploads their videos.
+- **Continuous deployment:** when a change is merged into `main` and the checks pass, Render builds and deploys it automatically (`autoDeployTrigger: checksPass`).
 
 ## Project Structure
 
@@ -176,7 +237,14 @@ client/src/
   hooks/useCollection.js  Loads a list and keeps it in sync after create/update/delete
   components/          NavBar, EntryForm, ContactForm, FormField, Notice, ProtectedRoute, …
   pages/               Home, About, Projects, Education, Services, Contact, Messages, SignIn, SignUp
+  **/*.test.js(x)      Unit tests next to the code they test
+test/                  Server unit tests (node:test)
+cypress/               End-to-end tests (e2e/), shared commands (support/)
+scripts/e2e.mjs        Runs the end-to-end tests against a fresh test database
 postman/               Postman test collection
+docs/PERFORMANCE.md    Lighthouse results and optimizations
+.github/workflows/     CI (GitHub Actions)
+render.yaml            Render deployment blueprint
 SPEC.md                Requirements and validation checklist
 ```
 
@@ -184,6 +252,7 @@ SPEC.md                Requirements and validation checklist
 
 - **Port 5000:** the API uses port 5000 because Windows reserves some port ranges on the development PC (including the usual 3000), and the reserved ranges can change after a reboot.
 - **DNS problems:** if Atlas `mongodb+srv` addresses fail to resolve (`querySrv` errors), set `DNS_SERVER=8.8.8.8` in `.env`. It is off by default because some networks, such as VPNs, block outside DNS servers.
+- **Render free tier:** the service sleeps after about 15 minutes without visitors. The first visit afterwards takes 30–60 seconds while it starts up again.
 - **Polling file watchers:** nodemon and Vite check for file changes by polling, because the project was developed on a network drive, where file-change notifications don't work.
 - **Changes to the course skeleton:**
   - Removed the hard-coded database credentials.
@@ -195,7 +264,7 @@ SPEC.md                Requirements and validation checklist
 
 ## AI Use Statement
 
-I used Claude Code (Anthropic) as a coding assistant for both assignments, following the course's Specify → Generate → Inspect → Test → Refine workflow.
+I used Claude Code (Anthropic) as a coding assistant for these assignments, following the course's Specify → Generate → Inspect → Test → Refine workflow.
 
 **Assignment 2 (REST API)**
 
@@ -213,3 +282,17 @@ I used Claude Code (Anthropic) as a coding assistant for both assignments, follo
 - **Generate:** Claude Code added the admin/user roles and admin-only routes, the admin seed script, and the React side: the auth context, the Sign In, Sign Up, project, qualification and contact forms, the Messages page, and the API integration. It also updated the Postman collection.
 - **Test:** Claude Code verified the permission rules with an automated API test (42 checks), the site with an end-to-end UI test as a visitor, user and admin (27 checks), and the Postman collection with Newman (64 assertions), all against a separate test database.
 - **My part:** I tested the finished site in my browser and took the submission screenshots myself.
+
+**Assignment 4 (testing, performance, deployment)**
+
+The assignment explicitly allows AI for testing.
+
+- **My decisions:**
+  - Host on Render as a single service.
+  - Interpret the Cypress "recording" as Cypress's own video recording.
+- **Generate:** Claude Code wrote the unit tests and the Cypress end-to-end tests and their runner script. It also:
+  - prepared the production build and server
+  - measured performance with Lighthouse and made the optimizations
+  - set up GitHub Actions and the Render blueprint
+- **Test:** Claude Code ran the unit tests (56), the end-to-end tests (13) and the Lighthouse audits, and compared the results before and after each change.
+- **My part:** I created the Render service, carried out the CI/CD update (branch, merge, redeploy), ran the tests and recorded the results, and took the submission screenshots myself.
