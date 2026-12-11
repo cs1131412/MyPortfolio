@@ -1,6 +1,6 @@
 # MyPortfolio — Full-Stack Portfolio
 
-COMP229 (Web Application Development), Assignments 2 and 3 at Centennial College.
+COMP229 (Web Application Development), Assignment 3 at Centennial College.
 
 My portfolio as a full-stack application:
 - **Front end:** the React site from Assignment 1, in `client/`. It now reads and writes its data through the API.
@@ -53,6 +53,7 @@ ADMIN_PASSWORD=<choose a strong password>
 `.env` is git-ignored. Secrets are never stored in the source code.
 
 ### 4. Create the admin account and starting content
+Only needed if initializing from source.
 
 ```bash
 npm run seed:admin     # creates (or updates) the admin user in MongoDB from ADMIN_* in .env
