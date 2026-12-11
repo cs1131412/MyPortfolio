@@ -25,4 +25,11 @@ export default defineConfig({
       ignored: ['**/!PERSONAL/**', '**/!PYTEMPLATE/**', '**/dist/**'],
     },
   },
+  // Unit tests (Vitest + React Testing Library) run in a simulated browser (jsdom).
+  test: {
+    environment: 'jsdom',
+    setupFiles: './src/test/setup.js',
+    include: ['src/**/*.test.{js,jsx}'],
+    coverage: { include: ['src/**/*.{js,jsx}'], exclude: ['src/test/**', 'src/main.jsx'] },
+  },
 })

@@ -14,7 +14,9 @@
     "dev": "npm --prefix client run dev",
     "build": "npm --prefix client ci --include=dev && npm --prefix client run build",
     "seed:admin": "node scripts/seed-admin.js",
-    "seed:content": "node scripts/seed-content.js"
+    "seed:content": "node scripts/seed-content.js",
+    "test": "node --test \"test/*.test.js\" && npm --prefix client test",
+    "test:server": "node --test \"test/*.test.js\""
   },
   "dependencies": {
     "body-parser": "^2.2.2",
