@@ -15,7 +15,7 @@ const profile = {
   // Short, professional paragraphs for the About page (a prospective employer may read this).
   bioParagraphs: [
     'Hello. I am Colby Smith, a junior software developer who\'s currently studying Software Engineering Technology at Centennial College. I\'ve always had a deep passion for technology; I\'ve been using a computer since I was old enough to walk, and after becoming frustrated with some of the software I used, I began to learn how to program and modify it to my will. Pursuing a career in software development is the obvious next step, and I believe I\'d excel in the role.',
-    "I'm currently focused on securing a co-op position for my next work term. If you're a recruiter at a company that has a position open, feel free to reach out!",
+    "I'm currently focused on securing a co-op position for my next work term. If you're a recruiter at a company that has a position open, feel free to reach out! test",
   ],
 
   // Served from the public/ folder, so the path is from the site root.
