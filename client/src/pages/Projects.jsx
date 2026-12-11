@@ -71,15 +71,32 @@ function Projects() {
         />
       )}
 
-      {loading && <p className="status">Loading projects…</p>}
+      {/* Placeholder cards the size of real ones, so the page doesn't jump when the data arrives */}
+      {loading && (
+        <div className="card-grid project-grid" aria-busy="true">
+          <p className="visually-hidden">Loading projects…</p>
+          {[1, 2, 3, 4].map((n) => (
+            <div key={n} className="card project-card skeleton" aria-hidden="true">
+              <div className="card-image skeleton-block" />
+              <div className="card-body">
+                <div className="skeleton-line title" />
+                <div className="skeleton-line short" />
+                <div className="skeleton-line" />
+                <div className="skeleton-line" />
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
       {loadError && <Notice notice={{ type: 'error', text: loadError }} />}
       {!loading && !loadError && projects.length === 0 && <p className="status">No projects yet.</p>}
 
       <div className="card-grid project-grid">
-        {projects.map((project) => (
+        {projects.map((project, index) => (
           <ProjectCard
             key={project._id}
             project={project}
+            lazyImage={index >= 2} // only the first row is visible straight away
             isAdmin={isAdmin}
             onEdit={startEditing}
             onDelete={handleDelete}

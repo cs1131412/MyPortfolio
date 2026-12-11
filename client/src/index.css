@@ -386,7 +386,7 @@ img {
   gap: 0.25rem 1rem;
 }
 
-.qualification h3 {
+.qualification h2 {
   margin: 0;
   font-size: 1.05rem;
 }
@@ -769,5 +769,70 @@ a.button {
 @media (max-width: 700px) {
   .form-row.three {
     grid-template-columns: 1fr;
+  }
+}
+
+/* ======================================================================
+   Assignment 4: performance (loading placeholders)
+   ====================================================================== */
+
+/* Text for screen readers only */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* While a page's code or data loads, fill the screen so the footer starts below the
+   fold: otherwise it sits in view and visibly jumps when the content arrives (CLS). */
+.page-loading,
+[aria-busy='true'] {
+  min-height: 100vh;
+}
+
+/* Grey placeholder blocks shown while data loads, sized like the real content */
+.skeleton-block,
+.skeleton-line {
+  background: var(--color-border);
+  animation: skeleton-pulse 1.4s ease-in-out infinite;
+}
+
+.skeleton-block {
+  aspect-ratio: 16 / 9;
+}
+
+.skeleton-line {
+  height: 0.9rem;
+  margin: 0.6rem 0;
+  border-radius: 4px;
+}
+
+.skeleton-line.title {
+  width: 70%;
+  height: 1.3rem;
+}
+
+.skeleton-line.short {
+  width: 40%;
+}
+
+.project-card.skeleton .card-body {
+  min-height: 15rem;
+}
+
+@keyframes skeleton-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+/* Respect the "reduce motion" accessibility setting */
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-block,
+  .skeleton-line {
+    animation: none;
   }
 }

@@ -1,0 +1,3 @@
+# Allow all crawlers; nothing on this site is hidden from search engines.
+User-agent: *
+Allow: /

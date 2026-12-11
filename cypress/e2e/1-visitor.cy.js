@@ -23,7 +23,7 @@ describe('Visitor', () => {
     cy.screenshot('02-projects-visitor')
 
     cy.navTo('Education')
-    cy.contains('.qualification h3', 'Ontario College Advanced Diploma')
+    cy.contains('.qualification h2', 'Ontario College Advanced Diploma')
     cy.contains('button', '+ Add Qualification').should('not.exist')
   })
 

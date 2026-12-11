@@ -1,18 +1,27 @@
 // Route table for the site. Every page renders inside the shared Layout
 // (header, navigation, footer); unknown URLs fall through to NotFound.
+//
+// Performance: Home, Projects and Education are in the main JavaScript bundle (they
+// are the pages people land on, and Projects/Education must fetch data straight away).
+// The other pages are code-split with React.lazy, so their code is only downloaded
+// the first time they are visited (Layout shows a placeholder meanwhile).
+// Measured with Lighthouse: lazy-loading Projects/Education too delayed their
+// Largest Contentful Paint by an extra request, so they stay in the main bundle.
+import { lazy } from 'react'
 import { Routes, Route } from 'react-router-dom'
 import Layout from './components/Layout.jsx'
 import ProtectedRoute from './components/ProtectedRoute.jsx'
 import Home from './pages/Home.jsx'
-import About from './pages/About.jsx'
 import Projects from './pages/Projects.jsx'
 import Education from './pages/Education.jsx'
-import Services from './pages/Services.jsx'
-import Contact from './pages/Contact.jsx'
-import SignIn from './pages/SignIn.jsx'
-import SignUp from './pages/SignUp.jsx'
-import Messages from './pages/Messages.jsx'
-import NotFound from './pages/NotFound.jsx'
+
+const About = lazy(() => import('./pages/About.jsx'))
+const Services = lazy(() => import('./pages/Services.jsx'))
+const Contact = lazy(() => import('./pages/Contact.jsx'))
+const SignIn = lazy(() => import('./pages/SignIn.jsx'))
+const SignUp = lazy(() => import('./pages/SignUp.jsx'))
+const Messages = lazy(() => import('./pages/Messages.jsx'))
+const NotFound = lazy(() => import('./pages/NotFound.jsx'))
 
 function App() {
   return (

@@ -3,7 +3,7 @@
 import { imageForProject } from '../data/projectImages.js'
 import { formatMonthYear } from '../utils/format.js'
 
-function ProjectCard({ project, isAdmin, onEdit, onDelete }) {
+function ProjectCard({ project, isAdmin, onEdit, onDelete, lazyImage = false }) {
   return (
     <article className="card project-card">
       <img
@@ -12,6 +12,7 @@ function ProjectCard({ project, isAdmin, onEdit, onDelete }) {
         className="card-image"
         width="640"
         height="360"
+        loading={lazyImage ? 'lazy' : 'eager'} // below-the-fold images load when scrolled to
       />
       <div className="card-body">
         <h2>{project.title}</h2>

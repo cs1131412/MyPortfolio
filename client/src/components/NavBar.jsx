@@ -27,7 +27,7 @@ function NavBar() {
   return (
     <header className="site-header">
       <div className="header-inner">
-        <Link to="/" className="brand" aria-label="Colby Smith — Home">
+        <Link to="/" className="brand">
           <Logo />
           <span className="brand-name">Colby Smith</span>
         </Link>

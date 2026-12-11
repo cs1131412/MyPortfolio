@@ -13,7 +13,7 @@ function QualificationEntry({ qualification, isAdmin, onEdit, onDelete }) {
   return (
     <li className="panel qualification">
       <div className="qualification-header">
-        <h3>{qualification.title}</h3>
+        <h2>{qualification.title}</h2>
         {qualification.completion && (
           <p className="qualification-dates">{formatMonthYear(qualification.completion)}</p>
         )}
@@ -95,7 +95,18 @@ function Education() {
         />
       )}
 
-      {loading && <p className="status">Loading qualifications…</p>}
+      {/* Placeholder entries, so the page doesn't jump when the data arrives */}
+      {loading && (
+        <ul className="qualification-list" aria-busy="true">
+          <li className="visually-hidden">Loading qualifications…</li>
+          {[1, 2].map((n) => (
+            <li key={n} className="panel qualification skeleton" aria-hidden="true">
+              <div className="skeleton-line title" />
+              <div className="skeleton-line" />
+            </li>
+          ))}
+        </ul>
+      )}
       {loadError && <Notice notice={{ type: 'error', text: loadError }} />}
       {!loading && !loadError && qualifications.length === 0 && <p className="status">No qualifications yet.</p>}
 
