@@ -1,5 +1,5 @@
 # Continuous integration: runs on every push and pull request to main.
-# Render deploys main automatically once these checks pass (see render.yaml).
+# Vercel deploys every push to main (production) and builds a preview for each pull request.
 name: CI
 
 on:

@@ -1,24 +1,16 @@
-// Entry point for the backend: connects to MongoDB and starts the Express server.
-// Environment variables (.env) are loaded by config/config.js, imported first.
+// Entry point when running as a normal server (local development, `npm start`):
+// connects to MongoDB and starts the Express server. On Vercel, api/index.js is used
+// instead. Environment variables (.env) are loaded by config/config.js, imported first.
 import config from './config/config.js'
-import dns from 'dns'
-import mongoose from 'mongoose'
 import app from './server/express.js'
-
-// Some systems (Node 24.14+) can't resolve Atlas "mongodb+srv" addresses with the
-// system DNS; the course skeleton forces 8.8.8.8 for that. It's opt-in here because
-// networks that block outside DNS servers (e.g. VPNs) then can't connect at all.
-if (process.env.DNS_SERVER) {
-  dns.setServers([process.env.DNS_SERVER])
-}
+import { connectToDatabase } from './server/db.js'
 
 if (!config.mongoUri || !config.jwtSecret) {
   console.error('Missing MONGODB_URI or JWT_SECRET. Copy .env.example to .env and fill it in.')
   process.exit(1)
 }
 
-mongoose
-  .connect(config.mongoUri)
+connectToDatabase()
   .then(() => {
     console.log('Connected to the database!')
   })

@@ -39,4 +39,4 @@
 
 ## Re-checking
 
-Run Lighthouse in Chrome DevTools (**Lighthouse** tab → **Analyze page load**) on the deployed site. On Render's free tier, the first request after the service has been idle is slow while it wakes up, so open the site once before measuring.
+Run Lighthouse in Chrome DevTools (**Lighthouse** tab → **Analyze page load**) on the deployed site. The first API request after a quiet period is a little slower (a serverless "cold start"), so open the site once before measuring.
