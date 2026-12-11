@@ -1,6 +1,6 @@
-// Entry point when running as a normal server (local development, `npm start`):
-// connects to MongoDB and starts the Express server. On Vercel, api/index.js is used
-// instead. Environment variables (.env) are loaded by config/config.js, imported first.
+// Entry point for the backend (local development, `npm start`, and the Vercel "app"
+// service): connects to MongoDB and starts the Express server. Environment variables
+// (.env locally, the dashboard on Vercel) are loaded by config/config.js, imported first.
 import config from './config/config.js'
 import app from './server/express.js'
 import { connectToDatabase } from './server/db.js'

@@ -1,6 +1,5 @@
-// Opens the MongoDB connection once and reuses it. On a normal server this runs at
-// startup; on Vercel each serverless function instance calls it per request, and the
-// cached promise means warm instances reuse the existing connection.
+// Opens the MongoDB connection once and reuses it (one connection per server or
+// serverless instance; later calls get the same promise).
 import dns from 'dns'
 import mongoose from 'mongoose'
 import config from '../config/config.js'

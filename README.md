@@ -214,11 +214,11 @@ See [docs/PERFORMANCE.md](docs/PERFORMANCE.md) for the method and the before/aft
 
 ## Deployment and CI/CD
 
-- **Hosting:** [Vercel](https://vercel.com/), free Hobby plan. The database is MongoDB Atlas.
-  - **The site:** the built React site (`client/dist`) is served as static files from Vercel's CDN.
-  - **The API:** `/api/*` and `/auth/*` requests go to one serverless function, [`api/index.js`](api/index.js). It runs the same Express app as the local server, and reuses the database connection between requests.
-  - **Page URLs:** every other URL gets the React app, so deep links like `/projects` work.
-- **Configuration:** [`vercel.json`](vercel.json) sets the install and build commands, the output folder, the routing and long-term caching for hashed files. `MONGODB_URI` and `JWT_SECRET` are set as environment variables in Vercel's dashboard.
+- **Hosting:** [Vercel](https://vercel.com/), free Hobby plan, as one project with two **services**. The database is MongoDB Atlas. The services are configured in [`vercel.json`](vercel.json):
+  - **`app`:** the Express API (Node.js). It starts from `server.js`, the same entry point as running locally, and installs production dependencies only. Public paths: `/api`, `/api/*` and `/auth/*`.
+  - **`client`:** the React site (Vite), built from `client/`. It handles every other path. [`client/vercel.json`](client/vercel.json) sends unknown paths to `index.html`, so deep links like `/projects` work, and caches the hashed files for a year.
+  - **No service-to-service calls:** the browser calls `/api/...` on the same domain, so no internal bindings are needed.
+- **Environment variables:** `MONGODB_URI`, `JWT_SECRET` and `NODE_ENV=production` are set in Vercel's dashboard.
 - **Continuous integration:** [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on every push and pull request. One job runs lint, unit tests and the build. A second job runs the Cypress tests against a throwaway MongoDB and uploads their videos.
 - **Continuous deployment:**
   - Every pull request gets its own **preview deployment**.
@@ -250,8 +250,8 @@ scripts/e2e.mjs        Runs the end-to-end tests against a fresh test database
 postman/               Postman test collection
 docs/PERFORMANCE.md    Lighthouse results and optimizations
 .github/workflows/     CI (GitHub Actions)
-api/index.js           Vercel serverless function (runs the Express app)
-vercel.json            Vercel build, routing and caching settings
+vercel.json            Vercel services (app = API, client = site) and routing
+client/vercel.json     Site deep-link fallback and asset caching on Vercel
 SPEC.md                Requirements and validation checklist
 ```
 
