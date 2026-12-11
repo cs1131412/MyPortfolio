@@ -16,6 +16,18 @@
 
 **The trade-off:** LCP on the data pages is about 0.15 s higher than before. It is still well within Google's "good" range (under 2.5 s), and part of it may be run-to-run variation. CLS and every Lighthouse category improved or stayed at 100.
 
+### On the live site (Vercel)
+
+The same audit on the deployed site, https://myportfolio-six-ecru-51.vercel.app (median of 3 runs):
+
+| Page | Performance | Accessibility | Best Practices | SEO | CLS | LCP | Transferred |
+|---|---|---|---|---|---|---|---|
+| Home | **100** | **100** | **100** | **100** | **0** | 0.94 s | 97 KB |
+| Projects | **100** | **100** | **100** | **100** | **0** | 1.51 s | 98 KB |
+| Education | **100** | **100** | **100** | **100** | **0** | 1.54 s | 98 KB |
+
+Vercel serves the hashed files from its CDN with Brotli compression and a one-year cache.
+
 ## What Was Changed
 
 ### Loading speed

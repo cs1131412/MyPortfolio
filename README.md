@@ -7,7 +7,7 @@ My portfolio as a full-stack application:
 - **Back end:** a Node.js + Express REST API backed by MongoDB Atlas (through Mongoose).
 - **Accounts:** visitors can sign up and sign in. **Users** can view everything, and the **Admin** can add, edit and delete projects, qualifications and contact messages directly on the site.
 
-- **Live site:** _added after deployment_
+- **Live site:** https://myportfolio-six-ecru-51.vercel.app
 - **Repository:** https://github.com/cs1131412/MyPortfolio (earlier versions are tagged `assignment-2` and `assignment-3`)
 - **Assignment 1 (front end, live):** https://colbysmithcentennialportfolio.netlify.app
 
