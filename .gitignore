@@ -15,3 +15,8 @@ yarn-error.log*
 
 # Machine-specific Postman copy (points at this PC's LAN IP)
 postman/*.LAN.postman_collection.json
+
+# Cypress output (videos and screenshots are regenerated on every run)
+cypress/videos/
+cypress/screenshots/
+cypress/downloads/

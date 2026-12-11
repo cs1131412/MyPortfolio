@@ -16,7 +16,8 @@
     "seed:admin": "node scripts/seed-admin.js",
     "seed:content": "node scripts/seed-content.js",
     "test": "node --test \"test/*.test.js\" && npm --prefix client test",
-    "test:server": "node --test \"test/*.test.js\""
+    "test:server": "node --test \"test/*.test.js\"",
+    "e2e": "node scripts/e2e.mjs"
   },
   "dependencies": {
     "body-parser": "^2.2.2",
@@ -37,6 +38,13 @@
     "mongoose": "^9.6.3"
   },
   "devDependencies": {
+    "@bahmutov/cypress-esbuild-preprocessor": "^2.2.8",
+    "cypress": "^16.5.1",
+    "esbuild": "^0.28.2",
     "nodemon": "^3.1.14"
+  },
+  "allowScripts": {
+    "cypress@16.5.1": true,
+    "esbuild@0.28.2": true
   }
 }
